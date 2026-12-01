@@ -3,15 +3,38 @@ import { randomBytes } from "node:crypto";
 import { existsSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const cli = fileURLToPath(new URL("../node_modules/supabase/dist/supabase.js", import.meta.url));
-const native = process.env.SUPABASE_EXPERIMENTAL_STACK === "1";
-const args = native ? ["stack","status","--env","--output-format","text"] : ["status","-o","env"];
-const output = execFileSync(process.execPath,[cli,...args],{encoding:"utf8",stdio:["ignore","pipe","ignore"]});
-const local = Object.fromEntries(output.split(/\r?\n/).map((line)=>/^([A-Z_]+)=(.*)$/.exec(line)).filter(Boolean).map(([,key,raw])=>[key,raw.trim().replace(/^["']|["']$/g,"")]));
-const hostname = local.API_URL ? new URL(local.API_URL).hostname : "";
-if (!["127.0.0.1","localhost"].includes(hostname)) throw new Error("Start local Supabase before generating development configuration.");
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
 const target = ".env.local";
-if (existsSync(target)) throw new Error(".env.local already exists. Preserve it or move it aside before regenerating.");
+if (existsSync(target)) fail(".env.local already exists. Keep it unless you need to regenerate your local configuration.");
+
+const cli = fileURLToPath(new URL("../node_modules/supabase/dist/supabase.js", import.meta.url));
+const windows = process.platform === "win32";
+const npm = windows ? "npm.cmd" : "npm";
+const npx = windows ? "npx.cmd" : "npx";
+const native = process.env.SUPABASE_EXPERIMENTAL_STACK === "1";
+const start = `${npx} supabase ${native ? "stack start" : "start"}`;
+const args = native ? ["stack", "status", "--env", "--output-format", "text"] : ["status", "-o", "env"];
+if (!existsSync(cli)) fail(`The local Supabase CLI is missing. Run ${npm} ci first.`);
+
+let output;
+try {
+  output = execFileSync(process.execPath, [cli, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+} catch (error) {
+  const diagnostic = `${error.stderr ?? ""}\n${error.stdout ?? ""}`;
+  if (!native && /dockerDesktopLinuxEngine|docker\.sock|failed to connect to (the )?docker|docker daemon is not running|is the docker daemon running/i.test(diagnostic)) {
+    const docker = windows ? "Open Docker Desktop in Linux containers mode" : "Start your local Docker engine";
+    fail(`The Docker engine is unreachable. ${docker}, check that docker info succeeds, then run ${start}.`);
+  }
+  fail(`Could not read the local Supabase stack. Run ${start} and wait for it to finish before generating .env.local.`);
+}
+
+const local = Object.fromEntries(output.split(/\r?\n/).map((line)=>/^([A-Z_]+)=(.*)$/.exec(line)).filter(Boolean).map(([,key,raw])=>[key,raw.trim().replace(/^["']|["']$/g,"")]));
+const hostname = URL.canParse(local.API_URL) ? new URL(local.API_URL).hostname : "";
+if (!["127.0.0.1", "localhost"].includes(hostname)) fail(`A local Supabase API URL is required. Check the output of ${start}.`);
 const config = {
   APP_URL: "http://127.0.0.1:3000",
   NEXT_PUBLIC_SUPABASE_URL: local.API_URL,
@@ -24,6 +47,6 @@ const config = {
   EMAIL_FROM: "MyApp <hello@example.test>",
   SUPPORT_EMAIL: "hello@example.test",
 };
-if (Object.values(config).some((item)=>!item)) throw new Error("Local Supabase configuration is incomplete.");
+if (Object.values(config).some((item)=>!item)) fail("Local Supabase configuration is incomplete. Check that the local stack is ready.");
 writeFileSync(target,Object.entries(config).map(([key,value])=>key+"="+JSON.stringify(value)).join("\n")+"\n",{mode:0o600,flag:"wx"});
 console.log("Created .env.local from the local Supabase stack.");

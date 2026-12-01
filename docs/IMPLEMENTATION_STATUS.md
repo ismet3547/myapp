@@ -37,3 +37,7 @@ Lighthouse 13.6.0 reported mobile performance of 97 and accessibility of 100 for
 The local environment used the Supabase CLI native runtime because the Docker image set exceeded the workspace disk capacity. Hosted launch requires the canonical domain, an authorized Supabase project, Auth email templates and SMTP, a verified Resend sender, and scheduling for the job endpoint. Google OAuth requires its own provider configuration. These hosted integrations await staging verification.
 
 The billing page displays Free entitlements and proposed Pro pricing. Paid checkout is deferred. The upload pipeline supports still JPEG, PNG, WebP, and AVIF. The public sitemap emits up to 50,000 entries.
+
+## Windows setup follow-up
+
+The environment setup command reports when Docker is unreachable or Supabase has yet to start. It preserves an existing `.env.local` file. Command-line fixtures covered the Windows named-pipe failure, missing stacks, successful configuration generation, and the existing-file guard. Linting, type checking, and all eight unit tests passed after the change.

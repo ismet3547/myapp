@@ -15,7 +15,7 @@ npm run env:local
 npm run dev
 ```
 
-On Windows, open PowerShell in the cloned or extracted `myapp` folder. Start Docker Desktop with Linux containers and use Node 24.
+On Windows, open PowerShell in the cloned or extracted `myapp` folder. Open Docker Desktop in Linux containers mode and wait for the engine to start. Check that `node --version` reports `v24.x` and `docker info --format '{{.OSType}}'` prints `linux`. If you use fnm, switch with `fnm install 24` followed by `fnm use 24`.
 
 ```powershell
 npm.cmd ci
@@ -23,6 +23,8 @@ npx.cmd supabase start
 npm.cmd run env:local
 npm.cmd run dev
 ```
+
+Wait for `npx.cmd supabase start` to succeed before running `npm.cmd run env:local`. If the error mentions `dockerDesktopLinuxEngine`, check that Docker Desktop has finished starting and rerun `docker info`.
 
 Open [MyApp locally](http://127.0.0.1:3000). Use the same origin in the address bar so the configured Auth redirects and request origin checks match. Open local Mailpit at [127.0.0.1:54324](http://127.0.0.1:54324) to confirm an account or inspect booking emails. `npm run env:local` creates the ignored `.env.local` from local stack credentials and generates two independent local secrets. Preserve that file across restarts.
 
