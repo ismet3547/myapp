@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 
 function fail(message) {
   console.error(message);
@@ -9,7 +10,8 @@ function fail(message) {
 }
 
 const target = ".env.local";
-if (existsSync(target)) fail(".env.local already exists. Keep it unless you need to regenerate your local configuration.");
+const reuse = process.argv.includes("--reuse");
+if (existsSync(target) && !reuse) fail(".env.local already exists. Keep it unless you need to regenerate your local configuration.");
 
 const cli = fileURLToPath(new URL("../node_modules/supabase/dist/supabase.js", import.meta.url));
 const windows = process.platform === "win32";
@@ -48,5 +50,16 @@ const config = {
   SUPPORT_EMAIL: "hello@example.test",
 };
 if (Object.values(config).some((item)=>!item)) fail("Local Supabase configuration is incomplete. Check that the local stack is ready.");
-writeFileSync(target,Object.entries(config).map(([key,value])=>key+"="+JSON.stringify(value)).join("\n")+"\n",{mode:0o600,flag:"wx"});
-console.log("Created .env.local from the local Supabase stack.");
+if (existsSync(target)) {
+  const existing = parseEnv(readFileSync(target, "utf8"));
+  const existingUrl = existing.NEXT_PUBLIC_SUPABASE_URL;
+  if (!URL.canParse(existingUrl) || new URL(existingUrl).href !== new URL(local.API_URL).href
+      || ![local.PUBLISHABLE_KEY, local.ANON_KEY].filter(Boolean).includes(existing.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
+      || ![local.SECRET_KEY, local.SERVICE_ROLE_KEY].filter(Boolean).includes(existing.SUPABASE_SECRET_KEY)) {
+    fail(".env.local points to a different Supabase configuration. Move it aside before generating local settings.");
+  }
+  console.log("Using the existing .env.local for the local Supabase stack.");
+} else {
+  writeFileSync(target,Object.entries(config).map(([key,value])=>key+"="+JSON.stringify(value)).join("\n")+"\n",{mode:0o600,flag:"wx"});
+  console.log("Created .env.local from the local Supabase stack.");
+}

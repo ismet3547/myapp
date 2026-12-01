@@ -4,7 +4,7 @@ import { ActionForm, Submit } from "./action-form";
 import { Field } from "./ui";
 import { UsernameHint } from "./username-check";
 import { forgotPassword, login, register, resetPassword } from "@/lib/auth-actions";
-import { googleEnabled } from "@/lib/server-config";
+import { authSetupMessage, googleEnabled } from "@/lib/server-config";
 import { usernameSchema } from "@/lib/domain";
 
 export function AuthPanel({ mode, username, callback }: { mode: "login" | "register" | "forgot" | "reset"; username?: string; callback?: string }) {
@@ -13,6 +13,8 @@ export function AuthPanel({ mode, username, callback }: { mode: "login" | "regis
   const label = signUp ? "Create your account" : signIn ? "Welcome back" : recovery ? "Reset your password" : "Choose a new password";
   const description = signUp ? "Give your work a place of its own." : signIn ? "Sign in to manage your page and inquiries." : recovery ? "We’ll send a link to the email on your account." : "Use at least eight characters.";
   const action = signUp ? register : signIn ? login : recovery ? forgotPassword : resetPassword;
+  const setup = authSetupMessage();
+  if (setup) return <section className="auth-panel"><h1>{label}</h1><p className="form-error" role="status">{setup}</p></section>;
   return <section className="auth-panel">
     <h1>{label}</h1><p>{description}</p>
     {signUp && hint.success && <UsernameHint value={hint.data} />}

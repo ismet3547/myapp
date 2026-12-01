@@ -41,3 +41,5 @@ The billing page displays Free entitlements and proposed Pro pricing. Paid check
 ## Windows setup follow-up
 
 The environment setup command reports when Docker is unreachable or Supabase has yet to start. It preserves an existing `.env.local` file. Command-line fixtures covered the Windows named-pipe failure, missing stacks, successful configuration generation, and the existing-file guard. Linting, type checking, and all eight unit tests passed after the change.
+
+The `dev:local` command now starts Supabase and prepares the environment before launching Next.js. A matching `.env.local` is reusable. Chromium verified the setup message on account pages with missing configuration and the full desktop signup-to-booking journey with local Supabase. Command fixtures verified startup failure, generation, reuse, and mismatched configuration protection. The six local integration tests passed.

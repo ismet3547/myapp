@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { sessionDb, privilegedDb } from "./supabase/clients";
+import { configuredSupabase } from "./server-config";
 import type { Database, Tables } from "./database.types";
 
 export type Profile = Tables<"profiles">;
@@ -38,6 +39,7 @@ export function mutationError(error: { code?: string; message: string }): Action
 }
 
 export const signedIn = cache(async () => {
+  if (!configuredSupabase()) redirect("/login");
   const db = await sessionDb();
   const { data, error } = await db.auth.getClaims();
   if (error || !data?.claims?.sub) redirect("/login");

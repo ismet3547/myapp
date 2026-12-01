@@ -4,13 +4,15 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { type ActionResult } from "@/lib/data";
 import { sessionDb } from "@/lib/supabase/clients";
-import { appOrigin } from "@/lib/server-config";
+import { appOrigin, authSetupMessage } from "@/lib/server-config";
 import { digest, safeEqual } from "@/lib/request-security";
 
 const credentials = z.object({ email: z.email().trim().toLowerCase().max(254), password: z.string().min(8, "Use at least eight characters.").max(128) });
 const values = (form: FormData) => ({ email: form.get("email"), password: form.get("password") });
 
 export async function register(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const setup = authSetupMessage();
+  if (setup) return { error: setup };
   const input = credentials.safeParse(values(form));
   if (!input.success) return { error: "Enter a valid email and a password with at least eight characters." };
   const db = await sessionDb();
@@ -21,6 +23,8 @@ export async function register(_: ActionResult, form: FormData): Promise<ActionR
 }
 
 export async function login(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const setup = authSetupMessage();
+  if (setup) return { error: setup };
   const input = credentials.safeParse(values(form));
   if (!input.success) return { error: "Enter your email address and password." };
   const db = await sessionDb();
@@ -30,6 +34,8 @@ export async function login(_: ActionResult, form: FormData): Promise<ActionResu
 }
 
 export async function forgotPassword(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const setup = authSetupMessage();
+  if (setup) return { error: setup };
   const email = z.email().trim().safeParse(form.get("email"));
   if (!email.success) return { error: "Enter a valid email address." };
   const db = await sessionDb();
@@ -39,6 +45,8 @@ export async function forgotPassword(_: ActionResult, form: FormData): Promise<A
 }
 
 export async function resetPassword(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const setup = authSetupMessage();
+  if (setup) return { error: setup };
   const input = z.string().min(8).max(128).safeParse(form.get("password"));
   if (!input.success) return { error: "Use at least eight characters." };
   const db = await sessionDb();
@@ -58,6 +66,7 @@ export async function resetPassword(_: ActionResult, form: FormData): Promise<Ac
 }
 
 export async function logout() {
+  if (authSetupMessage()) redirect("/");
   const db = await sessionDb();
   const { error } = await db.auth.signOut();
   if (error) redirect("/dashboard/settings?signout=failed");

@@ -8,11 +8,23 @@ export function supportEmail() {
   return process.env.SUPPORT_EMAIL || "hello@example.test";
 }
 
-export function supabaseConfig() {
+export function configuredSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) throw new Error("Supabase is not configured. Set its URL and publishable key.");
-  return { url, key };
+  return url && key ? { url, key } : null;
+}
+
+export function supabaseConfig() {
+  const config = configuredSupabase();
+  if (!config) throw new Error("Supabase is not configured. Set its URL and publishable key.");
+  return config;
+}
+
+export function authSetupMessage() {
+  if (configuredSupabase()) return null;
+  if (process.env.NODE_ENV !== "development") return "Account access is temporarily unavailable. Try again later.";
+  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+  return `Account access needs a local Supabase connection. From the project folder, run ${npm} run dev:local.`;
 }
 
 export function secureEnv(name: "SUPABASE_SECRET_KEY" | "APP_SECRET" | "CRON_SECRET") {

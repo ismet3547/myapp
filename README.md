@@ -10,27 +10,23 @@ Install Node 24, npm, and a running Docker engine. From this repository:
 
 ```bash
 npm ci
-npx supabase start
-npm run env:local
-npm run dev
+npm run dev:local
 ```
 
 On Windows, open PowerShell in the cloned or extracted `myapp` folder. Open Docker Desktop in Linux containers mode and wait for the engine to start. Check that `node --version` reports `v24.x` and `docker info --format '{{.OSType}}'` prints `linux`. If you use fnm, switch with `fnm install 24` followed by `fnm use 24`.
 
 ```powershell
 npm.cmd ci
-npx.cmd supabase start
-npm.cmd run env:local
-npm.cmd run dev
+npm.cmd run dev:local
 ```
 
-Wait for `npx.cmd supabase start` to succeed before running `npm.cmd run env:local`. If the error mentions `dockerDesktopLinuxEngine`, check that Docker Desktop has finished starting and rerun `docker info`.
+`dev:local` starts Supabase, creates or reuses the matching `.env.local`, and launches Next.js after Supabase is ready. If the error mentions `dockerDesktopLinuxEngine`, wait for Docker Desktop to start and rerun `docker info`. If Supabase itself fails to start, the command displays its error and stops there.
 
 Open [MyApp locally](http://127.0.0.1:3000). Use the same origin in the address bar so the configured Auth redirects and request origin checks match. Open local Mailpit at [127.0.0.1:54324](http://127.0.0.1:54324) to confirm an account or inspect booking emails. `npm run env:local` creates the ignored `.env.local` from local stack credentials and generates two independent local secrets. Preserve that file across restarts.
 
 For SQL changes use `npx supabase migration new <name>`, add the SQL, apply it locally with `npx supabase migration up`, and run `npm run db:types`. The initial stack applies the committed migrations. `npx supabase db reset` recreates the local database and removes its data.
 
-For the optional native Supabase CLI runtime, run `SUPABASE_EXPERIMENTAL_STACK=1 npx supabase stack start --runtime native -x realtime,functions,studio,analytics,pooler` and prefix `npm run env:local` plus local database CLI commands with `SUPABASE_EXPERIMENTAL_STACK=1`. The default Docker setup uses the same migrations.
+For the optional native Supabase CLI runtime, run `SUPABASE_EXPERIMENTAL_STACK=1 npx supabase stack start --runtime native -x realtime,functions,studio,analytics,pooler`, then `SUPABASE_EXPERIMENTAL_STACK=1 npm run env:local` once and `npm run dev`. Prefix local Supabase database commands with `SUPABASE_EXPERIMENTAL_STACK=1` when using this runtime.
 
 ## Demo data
 
