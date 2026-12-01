@@ -108,6 +108,19 @@ export async function runJobs(count = 10) {
   return jobs.length;
 }
 
+export async function sendWelcome(ownerId: string) {
+  try {
+    const { error } = await privilegedDb().rpc("queue_welcome", { p_owner: ownerId });
+    if (error) {
+      console.error("Welcome queue failed", error.code);
+      return;
+    }
+    await runJobs(5);
+  } catch {
+    console.error("Welcome notification processing failed");
+  }
+}
+
 export async function maintain() {
   const admin = privilegedDb();
   optionalData(await admin.rpc("retire_media",{p_count:40}));

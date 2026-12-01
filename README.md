@@ -22,7 +22,7 @@ npm.cmd run dev:local
 
 `dev:local` starts Supabase, creates or reuses the matching `.env.local`, and launches Next.js after Supabase is ready. If the error mentions `dockerDesktopLinuxEngine`, wait for Docker Desktop to start and rerun `docker info`. If Supabase itself fails to start, the command displays its error and stops there.
 
-Open [MyApp locally](http://127.0.0.1:3000). Use the same origin in the address bar so the configured Auth redirects and request origin checks match. Open local Mailpit at [127.0.0.1:54324](http://127.0.0.1:54324) to confirm an account or inspect booking emails. `npm run env:local` creates the ignored `.env.local` from local stack credentials and generates two independent local secrets. Preserve that file across restarts.
+Open [MyApp locally](http://127.0.0.1:3000). Use the same origin in the address bar so the configured Auth redirects and request origin checks match. Local signup takes you directly to onboarding. Restart local Supabase after changing its Auth settings. Open [Mailpit](http://127.0.0.1:54324) to inspect password reset and booking emails. `npm run env:local` creates the ignored `.env.local` from local stack credentials and generates two independent local secrets. Preserve that file across restarts.
 
 For SQL changes use `npx supabase migration new <name>`, add the SQL, apply it locally with `npx supabase migration up`, and run `npm run db:types`. The initial stack applies the committed migrations. `npx supabase db reset` recreates the local database and removes its data.
 

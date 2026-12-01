@@ -43,3 +43,7 @@ The billing page displays Free entitlements and proposed Pro pricing. Paid check
 The environment setup command reports when Docker is unreachable or Supabase has yet to start. It preserves an existing `.env.local` file. Command-line fixtures covered the Windows named-pipe failure, missing stacks, successful configuration generation, and the existing-file guard. Linting, type checking, and all eight unit tests passed after the change.
 
 The `dev:local` command now starts Supabase and prepares the environment before launching Next.js. A matching `.env.local` is reusable. Chromium verified the setup message on account pages with missing configuration and the full desktop signup-to-booking journey with local Supabase. Command fixtures verified startup failure, generation, reuse, and mismatched configuration protection. The six local integration tests passed.
+
+## Immediate local signup
+
+After restarting local Supabase, the Auth settings reported automatic email confirmation. The desktop Playwright journey reached onboarding directly from signup and continued through booking confirmation. Lint, type checking, and all eight unit tests passed. The booking concurrency check returned a PostgreSQL deadlock once and all six integration tests passed on an isolated rerun.

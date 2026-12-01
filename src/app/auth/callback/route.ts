@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 import { NextResponse, after } from "next/server";
-import { sessionDb, privilegedDb } from "@/lib/supabase/clients";
+import { sessionDb } from "@/lib/supabase/clients";
 import { appOrigin } from "@/lib/server-config";
 import { digest } from "@/lib/request-security";
 import { safeNext } from "@/lib/domain";
-import { runJobs } from "@/lib/jobs";
+import { sendWelcome } from "@/lib/jobs";
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -29,12 +29,6 @@ export async function GET(request: Request) {
     });
     return redirectTo("/reset-password");
   }
-  after(async () => {
-    try {
-      const { error } = await privilegedDb().rpc("queue_welcome", { p_owner: sub });
-      if (error) { console.error("Welcome queue failed", error.code); return; }
-      await runJobs(5);
-    } catch { console.error("Welcome notification processing failed"); }
-  });
+  after(() => sendWelcome(sub));
   return redirectTo(safeNext(params.get("next")));
 }

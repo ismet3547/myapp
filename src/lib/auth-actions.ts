@@ -1,11 +1,13 @@
 "use server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { type ActionResult } from "@/lib/data";
 import { sessionDb } from "@/lib/supabase/clients";
 import { appOrigin, authSetupMessage } from "@/lib/server-config";
 import { digest, safeEqual } from "@/lib/request-security";
+import { sendWelcome } from "@/lib/jobs";
 
 const credentials = z.object({ email: z.email().trim().toLowerCase().max(254), password: z.string().min(8, "Use at least eight characters.").max(128) });
 const values = (form: FormData) => ({ email: form.get("email"), password: form.get("password") });
@@ -18,7 +20,11 @@ export async function register(_: ActionResult, form: FormData): Promise<ActionR
   const db = await sessionDb();
   const { data, error } = await db.auth.signUp({ ...input.data, options: { emailRedirectTo: appOrigin() + "/auth/callback" } });
   if (error) return { error: error.status === 429 ? "Please wait before requesting another email." : "We couldn’t register this account. Try again." };
-  if (data.session) redirect("/onboarding");
+  if (data.session) {
+    const ownerId = data.session.user.id;
+    after(() => sendWelcome(ownerId));
+    redirect("/onboarding");
+  }
   return { message: "Check your email for a confirmation link. Once you confirm, you can claim your page." };
 }
 

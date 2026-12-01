@@ -10,13 +10,15 @@ test("a professional publishes work and confirms a visitor booking",async({page,
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("Local browser "+suffix);
   await page.getByRole("button",{name:"Create account"}).click();
-  await expect(page.getByRole("status")).toContainText("Check your email");
-
-  await expect.poll(async()=>Boolean(await mailbox(email,"Confirm your MyApp email")),{timeout:30_000}).toBe(true);
-  const welcome=await mailbox(email,"Confirm your MyApp email");
-  const link=welcome?.HTML.match(/href="([^"]*token_hash=[^"]+)"/)?.[1]?.replaceAll("&amp;","&");
-  expect(link).toBeTruthy();
-  await page.goto(link!);
+  if (process.env.E2E_AUTH_CONFIRMATION === "1") {
+    await expect(page.getByRole("status")).toContainText("Check your email");
+    await expect.poll(async()=>Boolean(await mailbox(email,"Confirm your MyApp email")),{timeout:30_000}).toBe(true);
+    const confirmation=await mailbox(email,"Confirm your MyApp email");
+    const link=confirmation?.HTML.match(/href="([^"]*token_hash=[^"]+)"/)?.[1]?.replaceAll("&amp;","&");
+    expect(link).toBeTruthy();
+    await page.goto(link!);
+  }
+  await expect(page).toHaveURL(/\/onboarding$/);
   await expect(page.getByRole("heading",{name:"Claim your identity"})).toBeVisible();
   await page.getByLabel("Display name").fill("Morgan Fields");
   await page.getByLabel("Username",{exact:true}).fill(username);
