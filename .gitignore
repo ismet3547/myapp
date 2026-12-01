@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.env*
+!.env.example
+supabase/.branches/
+supabase/.temp/
+supabase/.supabase.lock.lease

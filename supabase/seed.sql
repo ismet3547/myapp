@@ -1,0 +1,1 @@
+-- Local seed data is loaded through npm run seed:dev.
